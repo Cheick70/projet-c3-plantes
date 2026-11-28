@@ -1,0 +1,12 @@
+data/*
+!data/README.md
+runs/
+models/
+__pycache__/
+.ipynb_checkpoints/
+*.zip
+.env
+*.pt
+*.pth
+.DS_Store
+~$*.docx
