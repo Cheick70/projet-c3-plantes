@@ -9,15 +9,15 @@ import os
 # --------------------------------------------------------------------------------------
 # Équipe (utilisé par le générateur de rapport)
 # --------------------------------------------------------------------------------------
-NOM1 = "Nom1"
-NOM2 = "Nom2"
-PRENOM_NOM1 = "Prénom1 Nom1"
-PRENOM_NOM2 = "Prénom2 Nom2"
+NOM1 = "BAMABARA"
+NOM2 = "FORGO"
+PRENOM_NOM1 = "Gaihon Cheick Aboubacar"
+PRENOM_NOM2 = "Issouf"
 FORMATION = "Master 2 – Module CNN"
-ETABLISSEMENT = "[Établissement – Département]"
-ENSEIGNANT = "[Nom de l'enseignant]"
-LIEN_GITHUB = "https://github.com/<utilisateur>/projet-c3-plantes"
-LIEN_APP = "https://huggingface.co/spaces/<utilisateur>/diagnostic-plantes"
+ETABLISSEMENT = "[U-AUBEN]"
+ENSEIGNANT = "[M. Augustin SOMDA]"
+LIEN_GITHUB = "https://github.com/Cheick70/projet-c3-plantes"
+LIEN_APP = "https://huggingface.co/spaces/Cheickis70/diagnostic-plantes"
 
 # --------------------------------------------------------------------------------------
 # Chemins
