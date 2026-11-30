@@ -8,7 +8,7 @@ sdk_version: 6.32.0
 python_version: "3.12"
 app_file: app.py
 pinned: false
-license: mit
+license: cc-by-nc-sa-4.0
 ---
 
 # Diagnostic des maladies des plantes – projet C3 (PlantVillage, 38 classes)

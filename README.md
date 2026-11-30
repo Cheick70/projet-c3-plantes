@@ -1,7 +1,7 @@
 # 🌿 Projet C3 – Diagnostic des maladies des plantes (CNN, PlantVillage)
 
 Projet de fin de module *Projets CNN : classification d'images* – Master 2.
-Équipe : **Prénom1 Nom1** et **Prénom2 Nom2**.
+Équipe : **Gaihon Cheick Aboubacar BAMABARA** et **Issouf FORGO**.
 
 Un agriculteur photographie une feuille ; le modèle indique la **culture**, la **maladie probable** et la
 **confiance**. Jeu de données : **PlantVillage** (Hughes et Salathé, 2015), version « color », 38 classes
@@ -9,9 +9,9 @@ culture / maladie, 14 cultures, environ 54 000 images 256 × 256.
 
 | Lien | Adresse |
 |---|---|
-| Application déployée (Hugging Face Spaces) | https://huggingface.co/spaces/<utilisateur>/diagnostic-plantes |
-| Rapport PDF | [rapport/ProjetC3_Nom1_Nom2_rapport.pdf](rapport/ProjetC3_Nom1_Nom2_rapport.pdf) |
-| Rapport DOCX | [rapport/ProjetC3_Nom1_Nom2_rapport.docx](rapport/ProjetC3_Nom1_Nom2_rapport.docx) |
+| Application déployée (Hugging Face Spaces) | https://huggingface.co/spaces/Cheickis70/diagnostic-plantes |
+| Rapport PDF | [rapport/ProjetC3_BAMABARA_FORGO_rapport.pdf](rapport/ProjetC3_BAMABARA_FORGO_rapport.pdf) |
+| Rapport DOCX | [rapport/ProjetC3_BAMABARA_FORGO_rapport.docx](rapport/ProjetC3_BAMABARA_FORGO_rapport.docx) |
 
 ![Capture de l'application](results/figures/capture_app_1.png)
 
@@ -77,7 +77,7 @@ projet-c3-plantes/
 Python 3.9 à 3.12.
 
 ```bash
-git clone https://github.com/<utilisateur>/projet-c3-plantes.git
+git clone https://github.com/Cheick70/projet-c3-plantes.git
 cd projet-c3-plantes
 python -m venv .venv && source .venv/bin/activate     # Windows : .venv\Scripts\activate
 pip install -r requirements.txt                       # GPU : installer d'abord torch CUDA (pytorch.org)

@@ -27,5 +27,6 @@ puis versionné : tout le monde réutilise exactement les mêmes images de test.
 
 ## Référence et licence
 Hughes, D. P. et Salathé, M. (2015). *An open access repository of images on plant health to enable the
-development of mobile disease diagnostics.* arXiv:1511.08060. Diffusion d'origine (Mendeley Data) sous
-licence CC0 1.0 ; dépôt officiel : https://github.com/spMohanty/PlantVillage-Dataset
+development of mobile disease diagnostics.* arXiv:1511.08060. Copie Kaggle utilisée : licence
+**CC BY-NC-SA 4.0** (citer les auteurs, pas d'usage commercial, partage dans les mêmes conditions).
+Dépôt officiel : https://github.com/spMohanty/PlantVillage-Dataset

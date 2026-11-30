@@ -436,9 +436,10 @@ def donnees(rp: Rapport, res: Resultats):
     rp.p("Nous utilisons PlantVillage (Hughes et Salathé, 2015), dans la copie Kaggle « plantvillage-dataset » "
          "(abdallahalidev), version ", ("g", "color"), " (images RGB d'origine ; les versions « grayscale » et "
          "« segmented » ne sont pas utilisées). Les images ont été prises en conditions contrôlées : une feuille "
-         "détachée, posée sur un fond uniforme, éclairage homogène. La diffusion d'origine sur Mendeley Data "
-         "est publiée sous licence CC0 1.0 (domaine public) ; certaines copies dérivées indiquent CC BY-SA 3.0. "
-         "Dans les deux cas, l'usage pédagogique est autorisé, avec citation des auteurs.")
+         "détachée, posée sur un fond uniforme, éclairage homogène. La copie Kaggle utilisée est publiée sous "
+         "licence CC BY-NC-SA 4.0 (attribution, pas d'usage commercial, partage dans les mêmes conditions) : "
+         "l'usage pédagogique de ce projet est autorisé, à condition de citer les auteurs, de ne pas en faire "
+         "un usage commercial et de diffuser les éventuelles adaptations sous la même licence.")
     rp.titre("2.2 Taille et classes", 2)
     rp.p("Le jeu contient ", nb(e.get("n_images")), " images de 256 × 256 pixels (taille vérifiée sur un "
          "échantillon de ", nb(e.get("n_echantillon_stats")), " images : ",

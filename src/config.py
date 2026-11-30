@@ -11,11 +11,11 @@ import os
 # --------------------------------------------------------------------------------------
 NOM1 = "BAMABARA"
 NOM2 = "FORGO"
-PRENOM_NOM1 = "Gaihon Cheick Aboubacar"
-PRENOM_NOM2 = "Issouf"
+PRENOM_NOM1 = "Gaihon Cheick Aboubacar BAMABARA"
+PRENOM_NOM2 = "Issouf FORGO"
 FORMATION = "Master 2 – Module CNN"
-ETABLISSEMENT = "[U-AUBEN]"
-ENSEIGNANT = "[M. Augustin SOMDA]"
+ETABLISSEMENT = "U-AUBEN"
+ENSEIGNANT = "M. Augustin SOMDA"
 LIEN_GITHUB = "https://github.com/Cheick70/projet-c3-plantes"
 LIEN_APP = "https://huggingface.co/spaces/Cheickis70/diagnostic-plantes"
 
