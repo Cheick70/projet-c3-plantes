@@ -1,0 +1,18 @@
+classe_reelle,classe_predite,nombre,taux,meme_culture
+Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,Corn_(maize)___Northern_Leaf_Blight,4,0.05194805194805195,True
+Tomato___Late_blight,Tomato___Early_blight,3,0.010452961672473868,True
+Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,2,0.013605442176870748,True
+Cherry_(including_sour)___healthy,Tomato___Tomato_Yellow_Leaf_Curl_Virus,1,0.0078125,False
+"Pepper,_bell___Bacterial_spot","Pepper,_bell___healthy",1,0.006666666666666667,True
+Potato___healthy,"Pepper,_bell___healthy",1,0.043478260869565216,False
+Potato___healthy,Potato___Late_blight,1,0.043478260869565216,True
+Soybean___healthy,Corn_(maize)___healthy,1,0.0013089005235602095,False
+Potato___Late_blight,Tomato___Late_blight,1,0.006666666666666667,False
+Tomato___Early_blight,Tomato___Late_blight,1,0.006666666666666667,True
+Tomato___Early_blight,Tomato___Target_Spot,1,0.006666666666666667,True
+Tomato___Late_blight,Tomato___Bacterial_spot,1,0.003484320557491289,True
+Tomato___Late_blight,Tomato___Leaf_Mold,1,0.003484320557491289,True
+Tomato___Late_blight,Tomato___Tomato_Yellow_Leaf_Curl_Virus,1,0.003484320557491289,True
+Tomato___Late_blight,Tomato___healthy,1,0.003484320557491289,True
+Tomato___Leaf_Mold,Tomato___Spider_mites Two-spotted_spider_mite,1,0.006993006993006993,True
+Tomato___Target_Spot,Tomato___Spider_mites Two-spotted_spider_mite,1,0.004739336492890996,True

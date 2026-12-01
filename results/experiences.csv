@@ -1,0 +1,5 @@
+date,experience,modele,augmentation,label_smoothing,epoques_faites,meilleure_epoque,acc_val,perte_val,acc_train,duree_min,parametres,lr,batch_size,weight_decay,epochs_geles,lr_finetune
+2026-12-01 00:52,cnn_sans_aug,cnn_simple,False,0.1,25,25,0.9964,0.7272,0.9978,69.3,1182982,0.001,64,0.0001,0,
+2026-12-01 02:36,cnn_aug,cnn_simple,True,0.1,25,25,0.9955,0.7548,0.991,104.0,1182982,0.001,64,0.0001,0,
+2026-12-01 03:16,resnet18,resnet18,True,0.1,10,10,0.9968,0.6996,0.9985,40.3,11196006,0.001,64,0.0001,2,0.0001
+2026-12-01 03:57,mobilenet_v3,mobilenet_v3,True,0.1,10,10,0.999,0.682,0.9996,40.9,4250710,0.001,64,0.0001,2,0.0002

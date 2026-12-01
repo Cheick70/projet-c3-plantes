@@ -65,6 +65,21 @@ class Resultats:
         self.app = lire_json(R / "temps_reponse_app.json", {}) or {}
         self.m = self.m or {}
         self.onnx = self.onnx or {}
+        self.hist = {x: _csv(f"historique_{x}.csv") for x in ORDRE_EXP}
+        self.pred = _csv(f"predictions_{r}.csv") if r else None
+        self.seuils = {}
+        self.malade_saine = None
+        self.saine_malade = None
+        if self.pred is not None:
+            p = self.pred
+            ok = p["correct"].astype(bool)
+            for t in (0.5, config.SEUIL_CONFIANCE, 0.7):
+                self.seuils[t] = (float((ok & (p["confiance"] < t)).sum() / max(1, ok.sum())),
+                                  int((~ok & (p["confiance"] < t)).sum()), int((~ok).sum()))
+            saine_r = p["classe"].str.contains("healthy")
+            saine_p = p["prediction"].str.contains("healthy")
+            self.malade_saine = p[~saine_r & saine_p][["classe", "prediction", "confiance"]]
+            self.saine_malade = p[saine_r & ~saine_p][["classe", "prediction", "confiance"]]
 
     def metrique(self, exp, cle):
         if self.comp is None:
@@ -554,6 +569,163 @@ def objectif_95(acc):
     return ("g", "reste sous l'objectif de 95 % fixé par le sujet (écart discuté en sections 5 et 7)")
 
 
+def _h(res, x, col, i=-1):
+    h = res.hist.get(x)
+    return None if h is None or h.empty else float(h[col].iloc[i])
+
+
+def _ep_seuil(res, x, seuil=0.99):
+    h = res.hist.get(x)
+    if h is None or h.empty:
+        return None
+    ok = h[h["acc_val"] >= seuil]
+    return int(ok["epoque"].iloc[0]) if len(ok) else None
+
+
+def texte_courbes(rp: Rapport, res: Resultats):
+    if any(res.hist.get(x) is None for x in ORDRE_EXP):
+        rp.p("Commentaire des courbes : ", None)
+        return
+    v1, v2 = _h(res, "cnn_sans_aug", "acc_val"), _h(res, "cnn_aug", "acc_val")
+    g1 = _h(res, "cnn_sans_aug", "acc_train") - v1
+    g2 = _h(res, "cnn_aug", "acc_train") - v2
+    rp.p(("g", "CNN de référence (E1, E2). "), "Les deux versions convergent lentement : la précision de validation "
+         "vaut ", pct(_h(res, "cnn_sans_aug", "acc_val", 0)), " (E1) et ", pct(_h(res, "cnn_aug", "acc_val", 0)),
+         " (E2) après une époque, dépasse 99 % à l'époque ", nb(_ep_seuil(res, "cnn_sans_aug")), " (E1) et ",
+         nb(_ep_seuil(res, "cnn_aug")), " (E2), puis plafonne. Les courbes de validation oscillent pendant les "
+         "dix premières époques, puis se stabilisent quand le taux d'apprentissage décroît (schéma cosinus).")
+    if v2 >= v1:
+        rp.p("L'augmentation de données améliore la précision de validation (", pct(v1), " sans, ", pct(v2), " avec).")
+    else:
+        rp.p("Contrairement à ce que l'on pouvait attendre, ", ("g", "l'augmentation de données n'améliore pas la "
+             "précision de validation"), " : ", pct(v2), " avec augmentation contre ", pct(v1), " sans. Sans "
+             "augmentation, il n'y a presque pas de sur-apprentissage : l'écart final entre entraînement et validation "
+             "n'est que de ", f"{100 * g1:.2f} point".replace(".", ","), ". La raison est que les images de validation "
+             "et de test ressemblent beaucoup aux images d'entraînement (même fond, même cadrage, même éclairage) : "
+             "le réseau n'a pas besoin d'apprendre à résister aux variations de prise de vue pour réussir sur ce test. "
+             "Avec augmentation, la précision d'entraînement (mesurée sur des images déformées) reste même "
+             f"{abs(100 * g2):.2f} point".replace(".", ","), " sous celle de validation : la tâche d'entraînement est "
+             "plus difficile, ce qui ralentit aussi l'apprentissage (", nb(res.hist["cnn_aug"]["duree_s"].mean(), 0), " s par époque contre ",
+             nb(res.hist["cnn_sans_aug"]["duree_s"].mean(), 0), " s). L'augmentation reste justifiée pour "
+             "l'application, car elle prépare le réseau aux photos prises au téléphone, qui ne sont pas représentées "
+             "dans le jeu de test (section 5.4).")
+    rp.p(("g", "Modèles pré-entraînés (E3, E4). "), "Dès la première époque, avec la seule tête entraînée, MobileNetV3 "
+         "atteint ", pct(_h(res, "mobilenet_v3", "acc_val", 0)), " et ResNet18 ", pct(_h(res, "resnet18", "acc_val", 0)),
+         " en validation, contre ", pct(_h(res, "cnn_aug", "acc_val", 0)), " pour le CNN de référence. Le passage au "
+         "fine-tuning (trait pointillé, époque 3) produit le saut principal : ", pct(_h(res, "mobilenet_v3", "acc_val", 2)),
+         " pour MobileNetV3 et ", pct(_h(res, "resnet18", "acc_val", 2)), " pour ResNet18. Les filtres appris sur "
+         "ImageNet (bords, textures, couleurs) sont donc directement utiles, et le fine-tuning les adapte aux lésions. "
+         "En 10 époques, les deux réseaux dépassent le CNN de référence entraîné pendant 25 époques.")
+    derniere = all(_h(res, x, "acc_val") >= res.hist[x]["acc_val"].max() - 1e-9 for x in ORDRE_EXP)
+    if derniere:
+        rp.p("Pour les quatre expériences, la meilleure précision de validation est obtenue à la dernière époque : "
+             "l'arrêt anticipé ne s'est pas déclenché. Quelques époques de plus pourraient encore apporter un gain, "
+             "mais il serait très faible, car les courbes sont déjà presque plates au-dessus de 99,5 %.")
+
+
+def texte_compromis(rp: Rapport, res: Resultats):
+    g = res.metrique
+    if g("mobilenet_v3", "accuracy") is None or g("resnet18", "accuracy") is None:
+        rp.p("Commentaire du compromis : ", None)
+        return
+    rp.p("Les quatre modèles dépassent largement l'objectif de 95 %, et l'écart entre eux est faible : ",
+         f"{100 * (g('mobilenet_v3', 'accuracy') - g('cnn_aug', 'accuracy')):.2f} point".replace(".", ","),
+         " seulement sépare le meilleur modèle du CNN de référence avec augmentation. MobileNetV3 obtient la "
+         "meilleure précision (", pct(g("mobilenet_v3", "accuracy")), ") et le meilleur F1 macro (",
+         pct(g("mobilenet_v3", "f1_macro")), ") tout en étant le plus rapide : ", nb(g("mobilenet_v3", "temps_onnx_ms"), 1),
+         " ms par image avec ONNX Runtime, soit ", nb(g("resnet18", "temps_onnx_ms") / g("mobilenet_v3", "temps_onnx_ms"), 1),
+         " fois moins que ResNet18, pour un fichier ", nb(g("resnet18", "taille_onnx_mo") / g("mobilenet_v3", "taille_onnx_mo"), 1),
+         " fois plus petit (", nb(g("mobilenet_v3", "taille_onnx_mo"), 1), " Mo contre ", nb(g("resnet18", "taille_onnx_mo"), 1),
+         " Mo). Il n'y a donc pas de compromis à faire : MobileNetV3 est le meilleur sur les quatre critères sauf la "
+         "taille, où seul le CNN de référence fait mieux.")
+    rp.p("Le CNN de référence illustre qu'un faible nombre de paramètres ne garantit pas la rapidité : avec ",
+         nb(g("cnn_aug", "parametres")), " paramètres (3,6 fois moins que MobileNetV3), il est le plus lent (",
+         nb(g("cnn_aug", "temps_onnx_ms"), 1), " ms par image). Ses convolutions 3 × 3 complètes travaillent à pleine "
+         "résolution (32 filtres sur 224 × 224, puis 64 filtres sur 112 × 112) : d'après notre calcul, il effectue "
+         "environ 2,6 milliards de multiplications-additions par image, contre environ 0,22 milliard pour MobileNetV3, "
+         "dont les convolutions séparables en profondeur réduisent fortement le nombre d'opérations. C'est ce nombre "
+         "d'opérations, et non le nombre de paramètres, qui détermine le temps de calcul sur CPU.")
+
+
+def texte_confusions(rp: Rapport, res: Resultats):
+    if res.conf is None or res.malade_saine is None:
+        rp.p("Commentaire des confusions : ", None)
+        return
+    c = res.conf
+    mais = c[c["classe_reelle"].str.startswith("Corn") & c["classe_predite"].str.startswith("Corn")]["nombre"].sum()
+    mildiou = c[c["classe_reelle"].str.contains("Late_blight") & c["classe_predite"].str.contains("Late_blight")
+                & ~c["meme_culture"]]["nombre"].sum()
+    n_err = int(res.m.get("nb_erreurs") or 0)
+    rp.p("Sur le modèle retenu, la confusion dominante est celle du maïs : cercosporiose et helminthosporiose "
+         "sont confondues ", nb(mais), " fois sur ", nb(n_err), " erreurs, dans les deux sens. Les deux maladies "
+         "produisent des lésions allongées grises à brunes parallèles aux nervures, et la classe cercosporiose est "
+         "aussi parmi les dix plus petites du jeu (513 images) : c'est la classe au F1 le plus faible pour trois des quatre modèles. "
+         "Le mildiou de la tomate et celui de la pomme de terre sont confondus ", nb(mildiou), " fois, bien qu'il "
+         "s'agisse de cultures différentes : les deux sont causés par le même agent (Phytophthora infestans) et "
+         "produisent des lésions brunes très semblables.")
+    ms, sm = res.malade_saine, res.saine_malade
+    rp.p("L'erreur la plus grave, prédire « saine » pour une feuille malade, se produit ", nb(len(ms)),
+         " fois sur ", nb(res.m.get("n_test")), " images de test (",
+         ", ".join(f"{nom_court(r.classe)} prédite saine, confiance {pct(r.confiance, 0)}" for r in ms.itertuples())
+         or "aucune", "). L'erreur inverse, une feuille saine prédite malade, se produit ", nb(len(sm)), " fois.")
+
+
+def texte_seuil(rp: Rapport, res: Resultats):
+    if not res.seuils:
+        return
+    s = config.SEUIL_CONFIANCE
+    j, e, n = res.seuils[s]
+    rp.p("Pour fixer le seuil de l'application, nous avons mesuré son effet sur le jeu de test (",
+         rp.ref_tab(), ") : avec un seuil de ", f"{s:.0%}", ", l'application répondrait « image non reconnue » pour ",
+         nb(e), " des ", nb(n), " erreurs, au prix de seulement ", pct(j), " des bonnes réponses. Un seuil plus "
+         "élevé écarte davantage d'erreurs mais rejette plus de bonnes réponses ; 60 % est un compromis raisonnable.")
+    rp.tableau(["Seuil", "Bonnes réponses rejetées", "Erreurs signalées"],
+               [[f"{t:.0%}", pct(v[0]), f"{v[1]} / {v[2]}"] for t, v in sorted(res.seuils.items())],
+               "Effet du seuil de confiance sur le jeu de test (modèle retenu)", largeurs=[3, 5, 5])
+
+
+def texte_exemples_erreurs(rp: Rapport, res: Resultats):
+    if res.retenu != "mobilenet_v3" or res.pred is None:
+        rp.p("Commentaire des exemples d'erreurs : ", None)
+        return
+    rp.puces([
+        [("g", "Mildiou de la tomate prédit « sain » (93 %). "), "C'est l'erreur la plus confiante et la plus grave. "
+         "Sur cette photo, la feuille ne présente aucune lésion visible : la maladie n'est peut-être pas encore "
+         "visible sur la face photographiée, ou l'image est mal étiquetée. Aucun modèle visuel ne peut corriger ce cas."],
+        [("g", "Maïs : helminthosporiose et cercosporiose (7 images sur 16). "), "Les feuilles portent à la fois de "
+         "petites taches et des lésions allongées ; même pour un œil humain, la limite entre les deux maladies n'est "
+         "pas nette sur ces images."],
+        [("g", "Mildiou de la pomme de terre prédit « mildiou de la tomate » (55 %). "), "La feuille est entièrement "
+         "nécrosée et recroquevillée : sa forme, qui permet de reconnaître la culture, a disparu, et il ne reste que "
+         "le symptôme, commun aux deux cultures."],
+        [("g", "Mildiou de la tomate prédit « cladosporiose » (58 %). "), "L'image est floue : les détails de texture "
+         "qui distinguent les deux maladies sont perdus."],
+    ])
+    j, e, n = res.seuils[config.SEUIL_CONFIANCE]
+    rp.p("La plupart de ces erreurs ont une confiance faible : sur l'ensemble du test, ", nb(e), " des ", nb(n),
+         " erreurs sont sous le seuil de 60 % et seraient donc signalées à l'utilisateur par le message "
+         "« image non reconnue » au lieu d'un diagnostic faux.")
+
+
+def texte_bilan(rp: Rapport, res: Resultats):
+    g = res.metrique
+    items = ["Le transfer learning est l'élément le plus efficace : en 10 époques, MobileNetV3 et ResNet18 dépassent "
+             "le CNN de référence entraîné pendant 25 époques, en environ 40 minutes d'entraînement contre 69 à 104 "
+             "minutes pour le CNN."]
+    if g("cnn_aug", "accuracy") is not None and g("cnn_aug", "accuracy") < g("cnn_sans_aug", "accuracy"):
+        items.append("L'augmentation de données n'a pas amélioré le résultat sur le test de PlantVillage, trop "
+                     "semblable aux images d'entraînement pour en tirer profit ; son intérêt se mesure plutôt sur des "
+                     "photos réelles.")
+    items += ["Le petit CNN conçu par l'équipe atteint déjà plus de 99 % : PlantVillage est un jeu « facile », "
+              "ce qui invite à la prudence sur la portée de ces chiffres.",
+              "L'export ONNX donne des prédictions identiques à PyTorch et une application légère, sans PyTorch.",
+              "Difficulté rencontrée : la mise en place de l'environnement Kaggle (vérification du téléphone pour "
+              "activer le GPU et Internet, ajout du jeu de données au notebook) a demandé plusieurs essais.",
+              "La généralisation aux photos réelles reste la principale faiblesse : le modèle n'a jamais vu de fond "
+              "naturel pendant l'entraînement."]
+    rp.puces(items)
+
+
 def experiences(rp: Rapport, res: Resultats):
     rp.titre("4. Expériences et résultats", saut=True)
     rp.titre("4.1 Tableau de toutes les expériences", 2)
@@ -582,15 +754,7 @@ def experiences(rp: Rapport, res: Resultats):
          "L'écart entre les courbes d'entraînement et de validation mesure le sur-apprentissage.")
     for x in ORDRE_EXP:
         rp.figure(f"courbes_{x}.png", f"Courbes d'apprentissage – {NOMS_EXP[x]}.", 15.5)
-    acc_e1, acc_e2 = res.metrique("cnn_sans_aug", "acc_val"), res.metrique("cnn_aug", "acc_val")
-    rp.p("Sans augmentation (E1), la précision d'entraînement dépasse rapidement celle de validation : le réseau "
-         "commence à mémoriser les images. L'augmentation (E2) réduit cet écart et fait passer la précision de "
-         "validation de ", pct(acc_e1), " à ", pct(acc_e2), ". Les modèles pré-entraînés atteignent une "
-         "précision élevée dès les premières époques, car leurs filtres (bords, textures, couleurs) sont déjà "
-         "adaptés aux images naturelles ; le passage au fine-tuning, marqué par un trait pointillé, apporte le "
-         "gain final.")
-    rp.a_completer("Relire ce paragraphe au vu de vos courbes et le compléter (époque du meilleur modèle, "
-                   "oscillations éventuelles, effet de l'arrêt anticipé).")
+    texte_courbes(rp, res)
     rp.titre("4.3 Résultats sur le jeu de test et comparaison des modèles", 2)
     rp.p(f"Le {rp.ref_tab()} compare les modèles sur le jeu de ", ("g", "test"), " (", nb(res.m.get("n_test")),
          " images jamais vues pendant l'entraînement ni pendant les choix), selon les quatre critères du sujet : "
@@ -612,8 +776,7 @@ def experiences(rp: Rapport, res: Resultats):
          " de F1 macro sur le test, ce qui ", objectif_95(m.get("accuracy")), ". La règle de choix, fixée avant de regarder le test, est la "
          "suivante : parmi les modèles qui dépassent 95 %, prendre le meilleur F1 macro et, à 0,5 point près, "
          "le plus rapide sur CPU, car l'application gratuite tourne sur un processeur partagé.")
-    rp.a_completer("Commenter le compromis observé : écart de précision entre ResNet18 et MobileNetV3, rapport "
-                   "des temps d'inférence et des tailles, intérêt de MobileNetV3 pour un usage sur téléphone.")
+    texte_compromis(rp, res)
     rp.titre("4.4 F1-score par classe", 2)
     rp.p(f"La {rp.ref_fig()} détaille le F1 de chaque classe pour le modèle retenu. La classe la plus faible est ",
          m.get("classe_f1_min"), " (F1 = ", pct(m.get("f1_min")), "). Le tableau complet (précision, rappel, "
@@ -658,18 +821,18 @@ def erreurs(rp: Rapport, res: Resultats):
          "terre et de la tomate est causé par le même agent (Phytophthora infestans). Ces erreurs sont les plus "
          "coûteuses en pratique, car elles orientent vers un mauvais traitement, mais elles restent dans la "
          "bonne culture.")
-    rp.a_completer("Confronter ce paragraphe aux couples réellement observés dans le tableau ci-dessus et "
-                   "vérifier si des feuilles malades sont prédites « saines » (erreur la plus grave).")
+    texte_confusions(rp, res)
     rp.titre("5.3 Exemples d'erreurs commentés", 2)
     rp.p(f"La {rp.ref_fig()} montre les erreurs commises avec la plus grande confiance. Une confiance élevée sur une "
          "erreur est plus préoccupante qu'une hésitation, car l'utilisateur n'a aucun signal d'alerte. "
          "En moyenne, la confiance vaut ", pct(m.get("confiance_moy_correct"), 1), " sur les prédictions justes "
-         "et ", pct(m.get("confiance_moy_erreur"), 1), " sur les erreurs, ce qui justifie le seuil de "
-         f"{config.SEUIL_CONFIANCE:.0%} utilisé dans l'application (message « image non reconnue »).")
+         "et ", pct(m.get("confiance_moy_erreur"), 1), " sur les erreurs. La confiance des bonnes réponses "
+         "plafonne autour de 90 % : c'est l'effet attendu du lissage des étiquettes (0,1), qui empêche le "
+         "réseau de donner des probabilités proches de 100 %. Il ne faut donc pas lire 90 % comme une hésitation.")
+    texte_seuil(rp, res)
     rp.figure(f"erreurs_{res.retenu or 'modele'}.png", "Erreurs du modèle retenu sur le test, triées par "
               "confiance décroissante.", 14)
-    rp.a_completer("Commenter 3 ou 4 de ces images : symptôme peu visible, stade précoce, feuille abîmée, "
-                   "étiquette douteuse, cadrage, etc.")
+    texte_exemples_erreurs(rp, res)
     rp.titre("5.4 Généralisation à des photos prises au téléphone", 2)
     re_ = res.reel
     rp.p("Pour tester la généralisation hors laboratoire, nous avons photographié ", nb(re_.get("n_photos")),
@@ -761,13 +924,7 @@ def conclusion(rp: Rapport, res: Resultats):
          objectif_95(m.get("accuracy")), ". Sur des photos prises au téléphone, la précision tombe à ", pct(res.reel.get("accuracy"), 0),
          ", ce qui confirme que la performance mesurée sur PlantVillage ne se transpose pas directement au champ.")
     rp.titre("7.2 Ce qui a marché, ce qui n'a pas marché", 2)
-    rp.puces([
-        "Le transfer learning est l'élément le plus efficace : précision élevée en peu d'époques.",
-        "L'augmentation de données réduit nettement le sur-apprentissage du CNN conçu par l'équipe.",
-        "L'export ONNX donne des prédictions identiques à PyTorch et une application légère, sans PyTorch.",
-        "La généralisation aux photos réelles reste insuffisante : le modèle n'a jamais vu de fond naturel.",
-    ])
-    rp.a_completer("Ajuster cette liste à votre expérience (difficultés rencontrées, essais abandonnés).")
+    texte_bilan(rp, res)
     rp.titre("7.3 Améliorations possibles", 2)
     rp.puces([
         "Découper les données par feuille physique (métadonnées de regroupement du dépôt officiel) pour une "

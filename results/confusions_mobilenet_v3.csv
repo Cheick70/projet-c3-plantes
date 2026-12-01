@@ -1,0 +1,13 @@
+classe_reelle,classe_predite,nombre,taux,meme_culture
+Corn_(maize)___Northern_Leaf_Blight,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,4,0.027210884353741496,True
+Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,Corn_(maize)___Northern_Leaf_Blight,3,0.03896103896103896,True
+Tomato___Late_blight,Tomato___Leaf_Mold,2,0.006968641114982578,True
+Cherry_(including_sour)___healthy,Squash___Powdery_mildew,1,0.0078125,False
+Peach___Bacterial_spot,Peach___healthy,1,0.0029069767441860465,True
+Potato___Late_blight,Tomato___Late_blight,1,0.006666666666666667,False
+Tomato___Early_blight,Tomato___Late_blight,1,0.006666666666666667,True
+Soybean___healthy,Corn_(maize)___healthy,1,0.0013089005235602095,False
+Tomato___Late_blight,Potato___Late_blight,1,0.003484320557491289,False
+Tomato___Late_blight,Tomato___Early_blight,1,0.003484320557491289,True
+Tomato___Late_blight,Tomato___healthy,1,0.003484320557491289,True
+Tomato___Target_Spot,Tomato___Spider_mites Two-spotted_spider_mite,1,0.004739336492890996,True

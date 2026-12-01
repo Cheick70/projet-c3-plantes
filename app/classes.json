@@ -1,0 +1,207 @@
+{
+  "modele": "mobilenet_v3",
+  "taille": 224,
+  "moyenne": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "ecart": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "seuil_confiance": 0.6,
+  "classes": [
+    {
+      "id": "Apple___Apple_scab",
+      "culture": "Pommier",
+      "maladie": "Tavelure"
+    },
+    {
+      "id": "Apple___Black_rot",
+      "culture": "Pommier",
+      "maladie": "Pourriture noire"
+    },
+    {
+      "id": "Apple___Cedar_apple_rust",
+      "culture": "Pommier",
+      "maladie": "Rouille grillagée (rouille du cèdre)"
+    },
+    {
+      "id": "Apple___healthy",
+      "culture": "Pommier",
+      "maladie": "Saine"
+    },
+    {
+      "id": "Blueberry___healthy",
+      "culture": "Myrtillier",
+      "maladie": "Saine"
+    },
+    {
+      "id": "Cherry_(including_sour)___Powdery_mildew",
+      "culture": "Cerisier",
+      "maladie": "Oïdium"
+    },
+    {
+      "id": "Cherry_(including_sour)___healthy",
+      "culture": "Cerisier",
+      "maladie": "Saine"
+    },
+    {
+      "id": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+      "culture": "Maïs",
+      "maladie": "Cercosporiose (tache grise)"
+    },
+    {
+      "id": "Corn_(maize)___Common_rust_",
+      "culture": "Maïs",
+      "maladie": "Rouille commune"
+    },
+    {
+      "id": "Corn_(maize)___Northern_Leaf_Blight",
+      "culture": "Maïs",
+      "maladie": "Helminthosporiose du Nord"
+    },
+    {
+      "id": "Corn_(maize)___healthy",
+      "culture": "Maïs",
+      "maladie": "Saine"
+    },
+    {
+      "id": "Grape___Black_rot",
+      "culture": "Vigne",
+      "maladie": "Black-rot"
+    },
+    {
+      "id": "Grape___Esca_(Black_Measles)",
+      "culture": "Vigne",
+      "maladie": "Esca"
+    },
+    {
+      "id": "Grape___Leaf_blight_(Isariopsis_Leaf_Spot)",
+      "culture": "Vigne",
+      "maladie": "Brûlure des feuilles (Isariopsis)"
+    },
+    {
+      "id": "Grape___healthy",
+      "culture": "Vigne",
+      "maladie": "Saine"
+    },
+    {
+      "id": "Orange___Haunglongbing_(Citrus_greening)",
+      "culture": "Oranger",
+      "maladie": "Huanglongbing (verdissement des agrumes)"
+    },
+    {
+      "id": "Peach___Bacterial_spot",
+      "culture": "Pêcher",
+      "maladie": "Tache bactérienne"
+    },
+    {
+      "id": "Peach___healthy",
+      "culture": "Pêcher",
+      "maladie": "Saine"
+    },
+    {
+      "id": "Pepper,_bell___Bacterial_spot",
+      "culture": "Poivron",
+      "maladie": "Tache bactérienne"
+    },
+    {
+      "id": "Pepper,_bell___healthy",
+      "culture": "Poivron",
+      "maladie": "Saine"
+    },
+    {
+      "id": "Potato___Early_blight",
+      "culture": "Pomme de terre",
+      "maladie": "Alternariose"
+    },
+    {
+      "id": "Potato___Late_blight",
+      "culture": "Pomme de terre",
+      "maladie": "Mildiou"
+    },
+    {
+      "id": "Potato___healthy",
+      "culture": "Pomme de terre",
+      "maladie": "Saine"
+    },
+    {
+      "id": "Raspberry___healthy",
+      "culture": "Framboisier",
+      "maladie": "Saine"
+    },
+    {
+      "id": "Soybean___healthy",
+      "culture": "Soja",
+      "maladie": "Saine"
+    },
+    {
+      "id": "Squash___Powdery_mildew",
+      "culture": "Courge",
+      "maladie": "Oïdium"
+    },
+    {
+      "id": "Strawberry___Leaf_scorch",
+      "culture": "Fraisier",
+      "maladie": "Brûlure des feuilles"
+    },
+    {
+      "id": "Strawberry___healthy",
+      "culture": "Fraisier",
+      "maladie": "Saine"
+    },
+    {
+      "id": "Tomato___Bacterial_spot",
+      "culture": "Tomate",
+      "maladie": "Tache bactérienne"
+    },
+    {
+      "id": "Tomato___Early_blight",
+      "culture": "Tomate",
+      "maladie": "Alternariose"
+    },
+    {
+      "id": "Tomato___Late_blight",
+      "culture": "Tomate",
+      "maladie": "Mildiou"
+    },
+    {
+      "id": "Tomato___Leaf_Mold",
+      "culture": "Tomate",
+      "maladie": "Cladosporiose"
+    },
+    {
+      "id": "Tomato___Septoria_leaf_spot",
+      "culture": "Tomate",
+      "maladie": "Septoriose"
+    },
+    {
+      "id": "Tomato___Spider_mites Two-spotted_spider_mite",
+      "culture": "Tomate",
+      "maladie": "Acariens (tétranyque tisserand)"
+    },
+    {
+      "id": "Tomato___Target_Spot",
+      "culture": "Tomate",
+      "maladie": "Corynesporiose (tache cible)"
+    },
+    {
+      "id": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+      "culture": "Tomate",
+      "maladie": "Virus de l'enroulement jaune (TYLCV)"
+    },
+    {
+      "id": "Tomato___Tomato_mosaic_virus",
+      "culture": "Tomate",
+      "maladie": "Virus de la mosaïque (ToMV)"
+    },
+    {
+      "id": "Tomato___healthy",
+      "culture": "Tomate",
+      "maladie": "Saine"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "experience": "resnet18",
+  "fichier": "resnet18.onnx",
+  "taille_onnx_mo": 44.77,
+  "n_images_verif": 256,
+  "ecart_max_logits": 5.9604644775390625e-06,
+  "accord_predictions": 1.0,
+  "temps_onnx_ms": 20.0,
+  "opset": 17,
+  "onnxruntime": "1.32.0"
+}

@@ -1,0 +1,11 @@
+{
+  "experience": "mobilenet_v3",
+  "fichier": "mobilenet_v3.onnx",
+  "taille_onnx_mo": 16.99,
+  "n_images_verif": 256,
+  "ecart_max_logits": 7.62939453125e-06,
+  "accord_predictions": 1.0,
+  "temps_onnx_ms": 4.84,
+  "opset": 17,
+  "onnxruntime": "1.32.0"
+}

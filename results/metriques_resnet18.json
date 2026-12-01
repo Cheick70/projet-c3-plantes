@@ -1,0 +1,19 @@
+{
+  "experience": "resnet18",
+  "modele": "resnet18",
+  "jeu": "test",
+  "n_test": 8146,
+  "accuracy": 0.997176528357476,
+  "f1_macro": 0.9952593270879725,
+  "f1_pondere": 0.9971658585563237,
+  "f1_min": 0.9545454545454546,
+  "classe_f1_min": "Potato___healthy",
+  "nb_erreurs": 23,
+  "erreurs_meme_culture": 19,
+  "acc_val": 0.9968082494475816,
+  "parametres": 11196006,
+  "taille_pt_mo": 44.86,
+  "temps_cpu_ms": 37.44,
+  "confiance_moy_correct": 0.9020631313323975,
+  "confiance_moy_erreur": 0.5662456750869751
+}

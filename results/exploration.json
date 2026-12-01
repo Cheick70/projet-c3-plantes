@@ -1,0 +1,28 @@
+{
+  "n_images": 54305,
+  "n_classes": 38,
+  "n_cultures": 14,
+  "n_train": 38013,
+  "n_val": 8146,
+  "n_test": 8146,
+  "classe_max": "Orange___Haunglongbing_(Citrus_greening)",
+  "effectif_max": 5507,
+  "classe_min": "Potato___healthy",
+  "effectif_min": 152,
+  "rapport_desequilibre": 36.2,
+  "n_saines": 15084,
+  "tailles_echantillon": {
+    "256x256": 2000
+  },
+  "moyenne_rgb": [
+    0.466,
+    0.4882,
+    0.4093
+  ],
+  "ecart_type_rgb": [
+    0.1985,
+    0.1737,
+    0.2183
+  ],
+  "n_echantillon_stats": 2000
+}

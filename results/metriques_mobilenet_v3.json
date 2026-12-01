@@ -1,0 +1,19 @@
+{
+  "experience": "mobilenet_v3",
+  "modele": "mobilenet_v3",
+  "jeu": "test",
+  "n_test": 8146,
+  "accuracy": 0.9977903265406335,
+  "f1_macro": 0.9966337157866851,
+  "f1_pondere": 0.9977908112488795,
+  "f1_min": 0.9548387096774194,
+  "classe_f1_min": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+  "nb_erreurs": 18,
+  "erreurs_meme_culture": 14,
+  "acc_val": 0.9990179229069482,
+  "parametres": 4250710,
+  "taille_pt_mo": 17.21,
+  "temps_cpu_ms": 24.43,
+  "confiance_moy_correct": 0.9009748101234436,
+  "confiance_moy_erreur": 0.5291532278060913
+}

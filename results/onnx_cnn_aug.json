@@ -1,0 +1,11 @@
+{
+  "experience": "cnn_aug",
+  "fichier": "cnn_aug.onnx",
+  "taille_onnx_mo": 4.73,
+  "n_images_verif": 256,
+  "ecart_max_logits": 4.76837158203125e-06,
+  "accord_predictions": 1.0,
+  "temps_onnx_ms": 47.48,
+  "opset": 17,
+  "onnxruntime": "1.32.0"
+}

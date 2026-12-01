@@ -1,0 +1,19 @@
+{
+  "experience": "cnn_sans_aug",
+  "modele": "cnn_simple",
+  "jeu": "test",
+  "n_test": 8146,
+  "accuracy": 0.9964399705376872,
+  "f1_macro": 0.9932942265339195,
+  "f1_pondere": 0.9964185310682709,
+  "f1_min": 0.9271523178807947,
+  "classe_f1_min": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+  "nb_erreurs": 29,
+  "erreurs_meme_culture": 20,
+  "acc_val": 0.9964399705376872,
+  "parametres": 1182982,
+  "taille_pt_mo": 4.76,
+  "temps_cpu_ms": 45.18,
+  "confiance_moy_correct": 0.9078236818313599,
+  "confiance_moy_erreur": 0.4595164954662323
+}
